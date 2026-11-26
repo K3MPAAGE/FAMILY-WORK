@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>labisco Generation  - Member Registration</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#f0f2f5;color:#222}
+  header{background:#4a00e0;color:#fff;padding:20px;text-align:center}
+  header h1{margin:0;font-size:24px}
+  header p{margin:5px 0 0;opacity:.9}
+  .container{max-width:900px;margin:20px auto;padding:0 15px}
+  .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:20px}
+  h2{margin-top:0;color:#4a00e0}
+  label{display:block;margin:12px 0 5px;font-weight:bold;font-size:14px}
+  input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){.row{grid-template-columns:1fr}}
+  button{background:#4a00e0;color:#fff;border:none;padding:13px 20px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;margin-top:15px}
+  button:hover{background:#3700b3}
+  .search{margin-bottom:15px}
+  .member{border:1px solid #eee;border-radius:10px;padding:15px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}
+  .member b{color:#4a00e0}
+  .member small{color:#666}
+  .delete{background:#ff2d55;padding:7px 12px;font-size:13px;width:auto;margin:0}
+  .count{background:#ffe600;color:#000;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+  .success{background:#d4edda;color:#155724;padding:12px;border-radius:8px;display:none;margin-bottom:15px;text-align:center;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👨‍👩‍👧‍👦 LABISCO GENERATION</h1>
+  <p>Register family members & keep all important information in one place</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Register New Member</h2>
+    <div id="successMsg" class="success">✅ Member registered successfully!</div>
+
+    <form id="memberForm">
+      <label>Full Name *</label>
+      <input type="text" id="fullName" placeholder="e.g. TEYEMINO PRINCE" required>
+
+      <div class="row">
+        <div>
+          <label>Date of Birth *</label>
+          <input type="date" id="dob" required>
+        </div>
+        <div>
+          <label>Gender *</label>
+          <select id="gender" required>
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Relationship in Family *</label>
+          <select id="relationship" required>
+            <option value="">Select Relationship</option>
+            <option>Father</option>
+            <option>Mother</option>
+            <option>Son</option>
+            <option>Daughter</option>
+            <option>Grandfather</option>
+            <option>Grandmother</option>
+            <option>Husband</option>
+            <option>Wife</option>
+            <option>Brother</option>
+            <option>Sister</option>
+            <option>Uncle</option>
+            <option>Aunt</option>
+            <option>Cousin</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Blood Group</label>
+          <select id="bloodGroup">
+            <option value="">Select Blood Group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+            <option>Unknown</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Phone Number *</label>
+          <input type="tel" id="phone" placeholder="050 000 0000" required>
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="email" placeholder="example@gmail.com">
+        </div>
+      </div>
+
+      <label>Marital Status</label>
+      <select id="marital">
+        <option value="">Select</option>
+        <option>Single</option>
+        <option>Married</option>
+        <option>Divorced</option>
+        <option>Widowed</option>
+      </select>
+
+      <label>Occupation / School</label>
+      <input type="text" id="occupation" placeholder="e.g. Teacher, Student, Pastor">
+
+      <label>Home Address</label>
+      <textarea id="address" rows="2" placeholder="House No, Area, Town"></textarea>
+
+      <label>Emergency Contact / Next of Kin</label>
+      <input type="text" id="emergency" placeholder="Name & Phone">
+
+      <label>Important Notes / Health / Allergies</label>
+      <textarea id="notes" rows="2" placeholder="e.g. Allergic to peanuts, Asthma"></textarea>
+
+      <button type="submit">Register Member →</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Registered Family Members <span class="count" id="memberCount">0 Members</span></h2>
+    <input class="search" type="text" id="searchInput" placeholder="🔍 Search by name, relationship..." onkeyup="filterMembers()">
+    <div id="memberList"></div>
+    <p id="emptyMsg" style="text-align:center;color:#888">No members registered yet. Fill the form above to add one.</p>
+  </div>
+
+</div>
+
+<script>
+let members = JSON.parse(localStorage.getItem('familyMembers') || '[]');
+
+function calculateAge(dob){
+  const birth = new Date(dob);
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if(m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age;
+}
+
+function displayMembers(list = members){
+  const container = document.getElementById('memberList');
+  document.getElementById('memberCount').textContent = members.length + ' Members';
+  document.getElementById('emptyMsg').style.display = members.length ? 'none' : 'block';
+  container.innerHTML = '';
+  list.forEach((m, index) => {
+    const div = document.createElement('div');
+    div.className = 'member';
+    div.innerHTML = `
+      <div>
+        <b style="font-size:17px">${m.fullName}</b> <small>(${m.relationship} • ${calculateAge(m.dob)} years)</small><br>
+        <small>🎂 DOB: ${m.dob} | ${m.gender} | ${m.marital || 'N/A'}</small><br>
+        <small>📞 ${m.phone} ${m.email ? ' | ✉️ ' + m.email : ''}</small><br>
+        ${m.bloodGroup ? `<small>🩸 Blood: ${m.bloodGroup}</small><br>` : ''}
+        ${m.occupation ? `<small>💼 ${m.occupation}</small><br>` : ''}
+        ${m.address ? `<small>🏠 ${m.address}</small><br>` : ''}
+        ${m.emergency ? `<small>🚨 Emergency: ${m.emergency}</small><br>` : ''}
+        ${m.notes ? `<small>📝 Notes: ${m.notes}</small>` : ''}
+      </div>
+      <button class="delete" onclick="deleteMember(${index})">Delete</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function filterMembers(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = members.filter(m => (m.fullName + m.relationship + m.phone).toLowerCase().includes(q));
+  displayMembers(filtered);
+}
+
+function deleteMember(index){
+  if(confirm('Delete this member?')){
+    members.splice(index,1);
+    localStorage.setItem('familyMembers', JSON.stringify(members));
+    displayMembers();
+  }
+}
+
+document.getElementById('memberForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const newMember = {
+    fullName: document.getElementById('fullName').value.trim(),
+    dob: document.getElementById('dob').value,
+    gender: document.getElementById('gender').value,
+    relationship: document.getElementById('relationship').value,
+    bloodGroup: document.getElementById('bloodGroup').value,
+    phone: document.getElementById('phone').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    marital: document.getElementById('marital').value,
+    occupation: document.getElementById('occupation').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    emergency: document.getElementById('emergency').value.trim(),
+    notes: document.getElementById('notes').value.trim()
+  };
+  members.push(newMember);
+  localStorage.setItem('familyMembers', JSON.stringify(members));
+  displayMembers();
+  this.reset();
+  const msg = document.getElementById('successMsg');
+  msg.style.display = 'block';
+  setTimeout(()=> msg.style.display='none', 3000);
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+});
+<a href="https://www.example.com">Visit Example</a>
+displayMembers();
+</script>
+</body>
+</html>
